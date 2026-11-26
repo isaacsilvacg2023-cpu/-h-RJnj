@@ -1,0 +1,30 @@
+services:
+  windows:
+    image: dockurr/windows
+    container_name: windows-rdp
+    environment:
+      VERSION: "10"             # Windows 10 (mais leve e rápido para iniciar)
+      RAM_SIZE: "16G"           # 16 GB de RAM
+      CPU_CORES: "4"            # 4 núcleos de CPU
+      DISK_SIZE: "64G"          # Disco virtual
+      USERNAME: "admin"         # Usuário do RDP
+      PASSWORD: "Password123!"  # Senha do RDP
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "8006:8006"
+      - "3389:3389/tcp"
+      - "3389:3389/udp"
+    volumes:
+      - ./windows:/storage
+    restart: unless-stopped
+    stop_grace_period: 2m
+
+  tunel-rdp:
+    image: ghcr.io/playit-cloud/playit-agent:0.15
+    container_name: playit-tunel
+    network_mode: host
+    restart: unless-stopped
